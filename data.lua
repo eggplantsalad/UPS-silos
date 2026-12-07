@@ -1,10 +1,11 @@
 -- ============================================================================
--- SIZE MATRIX (Looping 1 to 27)
+-- SIZE MATRIX (Looping 1 to MAX_SIZE)
 -- ============================================================================
 -- The item-group/item-subgroup prototypes live in recipe.lua, alongside the
 -- items that actually use them.
 
 local icon_helpers = require("icon-helpers")
+local constants = require("constants")
 
 -- Applied to body layers only (not shadows - multiplying near-black pixels
 -- does nothing useful). tint multiplies the sprite's existing colors, so
@@ -12,7 +13,7 @@ local icon_helpers = require("icon-helpers")
 -- recoloring the whole chest outright.
 local SILO_TINT = icon_helpers.ICON_TINT
 
-for i = 1, 27 do
+for i = 1, constants.MAX_SIZE do
     -- ========================================================================
     -- HORIZONTAL BUFFER Graphics (1xN Layout - Using Wide Chest Slices)
     -- ========================================================================
@@ -175,7 +176,7 @@ for i = 1, 27 do
                     -- nobody wants to throw away either. Only the plain,
                     -- vanilla-looking 1x1 gets this - the surprise lands
                     -- better on the one silo that looks like nothing special,
-                    -- not diluted across all 27 obviously-massive sizes.
+                    -- not diluted across all the obviously-massive sizes.
                     stack_size_override = { ["raw-fish"] = 1000000000 },
                     with_bar = true
                 },
@@ -298,8 +299,13 @@ for i = 1, 27 do
                 }
             }
         })
+    end
 
-        -- D. VERTICAL CONTAINER SPECIFICATIONS (Nx1 Layout)
+    -- D. VERTICAL CONTAINER SPECIFICATIONS (Nx1 Layout) - legacy, back-compat
+    -- only, so never generated past LEGACY_VERTICAL_MAX (see constants.lua).
+    -- vert_layers above is still built for every size regardless, since the
+    -- horizontal entity uses it for its east/west facing.
+    if i > 1 and i <= constants.LEGACY_VERTICAL_MAX then
         data:extend({
             {
                 type = "container",

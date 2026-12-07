@@ -14,7 +14,7 @@ Stack size per slot scales with the silo's size - larger silos hold proportional
 
 ![Recipe tree](screenshots/3.png)
 
-The resarch chain leading up to the silo.
+The research chain leading up to the silo.
 
 ![Silo close-up with tooltip](screenshots/4.png)
 
@@ -33,9 +33,9 @@ Further, the mod provides reliable blueprinting, something the otherwise mighty 
 
 ## How it's built
 
-Despite 27 sizes, there's only one craftable item: a generic silo you drag across the map to the size/shape you want (1 tile tall for horizontal, 1 tile wide for vertical, 1x1 for the smallest). The specific sized silo is resolved right there at build time, not picked ahead of time at the crafting menu.
+Despite 32 sizes (up to a full chunk wide), there's only one craftable item: a generic silo you drag across the map to the size/shape you want (1 tile tall for horizontal, 1 tile wide for vertical, 1x1 for the smallest). The specific sized silo is resolved right there at build time, not picked ahead of time at the crafting menu.
 
-That means nothing needs to stock 27 dedicated items to keep a base running. A requester chest, a bot's own cargo, or your own inventory only ever needs the one generic item - in whatever quantity matches the mix of sizes being built (N generics per N-tile silo). Deconstructing, canceling a placement, or pipetting an existing silo all hand generics back the same way, so there's nothing to sort or clean up afterward either.
+That means nothing needs to stock 32 dedicated items to keep a base running. A requester chest, a bot's own cargo, or your own inventory only ever needs the one generic item - in whatever quantity matches the mix of sizes being built (N generics per N-tile silo). Deconstructing, canceling a placement, or pipetting an existing silo all hand generics back the same way, so there's nothing to sort or clean up afterward either.
 
 ## Compatibility
 
@@ -47,7 +47,7 @@ Requires Factorio 2.1+. Upgrading an existing save is safe - already-placed silo
 
 ## Known limitations
 
-The 27 real per-size items are meant to exist only momentarily, in the cursor,
+The real per-size items are meant to exist only momentarily, in the cursor,
 mid-placement - a stray one can still end up resting somewhere else (a chest, a
 vehicle trunk, another player's inventory, a bot's cargo) if it's moved there
 without ever passing through your own main inventory, where it would otherwise

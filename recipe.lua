@@ -28,7 +28,7 @@ data:extend({
     -- No machine or character ever declares support for this category, so
     -- a recipe placed in it can never actually be crafted anywhere - belt
     -- and suspenders alongside hide_from_player_crafting below, since the
-    -- 53 reference items must never actually be produced, only exist as
+    -- reference items must never actually be produced, only exist as
     -- enabled-recipe plumbing so they appear in build/ghost-placement UIs.
     type = "recipe-category",
     name = "ups-silo-reference-only"
@@ -36,6 +36,7 @@ data:extend({
 })
 
 local icon_helpers = require("icon-helpers")
+local constants = require("constants")
 local ICON_TINT = icon_helpers.ICON_TINT
 local build_size_icons = icon_helpers.build_size_icons
 
@@ -64,7 +65,8 @@ data:extend({
     group = "ups-silo-group",
     subgroup = "ups-silo-chassis",
     order = "a",
-    -- Matches steel chest (50) - has to be at least 27 to cover the largest
+    -- Matches steel chest (50) - has to be at least MAX_SIZE (32, see
+    -- constants.lua) to cover the largest
     -- silo's build cost (see data.lua's placeable_by / control.lua).
     stack_size = 50,
     -- We only care about the selected area's shape, not what's under it -
@@ -101,9 +103,9 @@ data:extend({
 })
 
 -- ============================================================================
--- INITIALIZE THE 53 REFERENCE-ONLY ITEMS (27 SIZES h/v, 1x1 once)
+-- INITIALIZE THE REFERENCE-ONLY ITEMS (1-32 horizontal, 2-27 legacy vertical)
 -- ============================================================================
--- These 53 items are never crafted and never sit in a player's inventory.
+-- These items are never crafted and never sit in a player's inventory.
 -- They exist purely as place_result targets: the generic remote's confirm
 -- step points player.cursor_ghost at one of these by name, which is how the
 -- engine resolves which entity the resulting ghost represents. Construction
@@ -111,17 +113,17 @@ data:extend({
 -- on each entity in data.lua), never by these items - so pipette, mining,
 -- blueprints etc. never need to touch them either.
 --
--- Only the 27 horizontal items get a recipe (unlocked by ups-silo-tech,
+-- Only the horizontal items get a recipe (unlocked by ups-silo-tech,
 -- see technology.lua), purely so the item counts as "enabled" - that's
 -- what Factorio's remote-view build panel (the normal "E" inventory/
 -- crafting screen) actually keys off to decide what to list, independent
 -- of the "Show all items in selection lists" setting. The recipe can never
 -- actually complete though: hide_from_player_crafting keeps it off the
 -- player's own crafting list, and its category (ups-silo-reference-only)
--- is one no character or machine declares support for. The 26 vertical
--- items (below, i > 1) have no recipe at all - they're back-compat-only,
--- never freshly granted (see control.lua's resolve_target).
-for i = 1, 27 do
+-- is one no character or machine declares support for. The legacy vertical
+-- items (below, 2..LEGACY_VERTICAL_MAX) have no recipe at all - they're
+-- back-compat-only, never freshly granted (see control.lua's resolve_target).
+for i = 1, constants.MAX_SIZE do
   data:extend({
     {
       type = "item",
@@ -141,7 +143,7 @@ for i = 1, 27 do
       order = "b[" .. string.format("%02d", i) .. "]",
       stack_size = 10,
       place_result = "ups-silo-" .. i .. "x1",
-      -- These 53 items are accidental/exceptional plumbing - they should
+      -- These items are accidental/exceptional plumbing - they should
       -- never rest anywhere real (see the reclaim logic in control.lua) and
       -- a player should never need to go looking one up on its own. Not
       -- hidden from Factoriopedia though (unlike the legacy vertical
@@ -173,7 +175,7 @@ for i = 1, 27 do
   -- At size 1, both orientations place_result into the same shared entity
   -- (ups-silo-1x1) - a second item would just be a pointless exact
   -- duplicate of the one above, so skip it.
-  if i > 1 then
+  if i > 1 and i <= constants.LEGACY_VERTICAL_MAX then
     -- Item only, deliberately no recipe any more: a fresh drag/pipette
     -- never grants this (see control.lua's resolve_target - vertical
     -- drags resolve to the horizontal item, rotated, instead), and

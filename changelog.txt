@@ -1,4 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.0.1
+Date: 2026-12-06
+  Features:
+    - Silos now go up to 32 tiles wide (a full chunk), up from 27.
+  Bugfixes:
+    - Fixed generic items held in the cursor being lost when a drag or
+      pipette resolved to a sized silo item already in the inventory.
+  Info:
+    - Upgrading an existing save: the new sizes are unlocked automatically
+      if the technology is already researched.
+---------------------------------------------------------------------------------------------------
 Version: 1.0.0
 Date: 2026-10-29
   Features:

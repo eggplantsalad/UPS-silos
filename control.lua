@@ -9,13 +9,17 @@
 -- grant_or_ghost() then hands over the real per-size item if
 -- owned, else spends N generic remotes to manifest one, else places a
 -- ghost - same fallback vanilla uses for anything unaffordable. None of
--- the 53 real ups-silo-item-* prototypes are ever crafted directly: the 27
+-- the real ups-silo-item-* prototypes are ever crafted directly: the
 -- horizontal ones have a recipe that exists only to appear "enabled" in
 -- build UIs (see recipe.lua) and can never complete, and the rest have no
 -- recipe at all - either way, they only come from this trade. The same
 -- helper runs again from on_player_pipette, since Q's own placeable_by
 -- resolution can hand back the remote itself, which has no place_result
 -- and can't complete a build on its own.
+
+local constants = require("constants")
+local MAX_SIZE = constants.MAX_SIZE
+local LEGACY_VERTICAL_MAX = constants.LEGACY_VERTICAL_MAX
 
 local GENERIC_ITEM = "ups-silo-generic"
 
@@ -32,7 +36,7 @@ end
 
 -- Turns a drag's corners into a target item, build direction, and exact
 -- placement position, or nil if the shape doesn't correspond to any
--- silo (not 1xN/Nx1, or over 27). Snaps each corner outward to the
+-- silo (not 1xN/Nx1, or over MAX_SIZE). Snaps each corner outward to the
 -- nearest tile line (floor the top-left, ceil the bottom-right) rather
 -- than rounding the raw width/height - a drag that falls short of a
 -- clean tile boundary never shrinks the result, it only ever grows to
@@ -48,9 +52,9 @@ local function resolve_target(area)
 
   if width == 1 and height == 1 then
     return "ups-silo-item-1", 1, defines.direction.north, position
-  elseif height == 1 and width <= 27 then
+  elseif height == 1 and width <= MAX_SIZE then
     return "ups-silo-item-" .. width, width, defines.direction.north, position
-  elseif width == 1 and height <= 27 then
+  elseif width == 1 and height <= MAX_SIZE then
     -- A "tall" drag resolves to the horizontal item, rotated east.
     -- The vertical items/entities still fully work for anything already
     -- placed, in a blueprint, or copy-pasted (see target_of_entity_name
@@ -73,8 +77,14 @@ local function grant_or_ghost(player, target_item, size)
     return
   end
 
+  local cursor = player.cursor_stack
+  if cursor and cursor.valid_for_read and cursor.name == target_item then
+    return
+  end
+
   if player.get_item_count(target_item) >= 1 then
     player.remove_item{name = target_item, count = 1}
+    player.clear_cursor()
     player.cursor_stack.set_stack{name = target_item, count = 1}
     return
   end
@@ -87,7 +97,6 @@ local function grant_or_ghost(player, target_item, size)
     -- silently destroy whatever was still left of it. Spend from the
     -- cursor first and put any leftover back in the inventory instead.
     local remaining = size
-    local cursor = player.cursor_stack
     if cursor and cursor.valid_for_read and cursor.name == GENERIC_ITEM then
       local take = math.min(remaining, cursor.count)
       local leftover = cursor.count - take
@@ -162,7 +171,7 @@ end)
 -- ============================================================================
 -- STRAY REAL-ITEM RECLAIM
 -- ============================================================================
--- The 53 real ups-silo-item-* prototypes are meant to exist only
+-- The real ups-silo-item-* prototypes are meant to exist only
 -- momentarily, in the cursor, mid-placement - never at rest in the actual
 -- inventory. Canceling a placement (e.g. right-click to cancel, or picking
 -- up something else) hands whatever's in the cursor back to the main
@@ -192,9 +201,9 @@ local function reclaim_stray_specifics(player)
     end
   end
 
-  for i = 1, 27 do
+  for i = 1, MAX_SIZE do
     reclaim("ups-silo-item-" .. i, i)
-    if i > 1 then
+    if i > 1 and i <= LEGACY_VERTICAL_MAX then
       reclaim("ups-silo-item-v-" .. i, i)
     end
   end
@@ -212,16 +221,16 @@ end)
 -- "Recipe unlocked" is a per-save flag keyed by prototype name, applied
 -- once when the technology finishes researching - if a future rename ever
 -- leaves a save with the tech researched but its current recipe name not
--- enabled, this catches it back up. Also covers the 27 horizontal items'
--- recipes added in 1.0.0: on a save where ups-silo-tech was researched
--- before those recipes existed, the unlock-recipe effect never fires again
+-- enabled, this catches it back up. Also covers the horizontal items'
+-- recipes added in 1.0.0 (sizes 1-27) and 1.0.1 (28-32): on a save where
+-- ups-silo-tech was researched before those recipes existed, the unlock-recipe effect never fires again
 -- on its own, so without this they'd stay permanently disabled and the
 -- items would never appear in the remote-view build panel. Runs on every
 -- load, not just once, since it's cheap and idempotent - simpler than
 -- tracking whether it's already been done.
 local function recipe_names_to_check()
   local names = {"ups-silo-generic"}
-  for i = 1, 27 do
+  for i = 1, MAX_SIZE do
     table.insert(names, "ups-silo-item-" .. i)
   end
   return names
